@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Start Agrinho 2026 - AgroSustentável IA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            --card-bg: rgba(255, 255, 255, 0.07);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --accent-green: #00e676;
+            --accent-blue: #00b0ff;
+            --accent-amber: #ffd700;
+            --text-main: #ffffff;
+            --text-sub: #b0bec5;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            color: var(--text-main);
+            padding: 30px;
+        }
+
+        .dashboard-container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        /* Topo do Projeto */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 30px;
+            border-bottom: 1px solid var(--card-border);
+            margin-bottom: 40px;
+        }
+
+        .logo-area h1 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-area h1 span {
+            color: var(--accent-green);
+        }
+
+        .badge-tema {
+            background: rgba(0, 230, 118, 0.15);
+            border: 1px solid var(--accent-green);
+            color: var(--accent-green);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* Grid de Indicadores Principais */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .card-metric {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .card-metric:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .card-metric::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 4px; height: 100%;
+        }
+
+        .metric-agua::before { background: var(--accent-blue); }
+        .metric-solo::before { background: var(--accent-green); }
+        .metric-carbono::before { background: var(--text-sub); }
+        .metric-energia::before { background: var(--accent-amber); }
+
+        .card-metric h3 {
+            font-size: 14px;
+            color: var(--text-sub);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card-metric .value {
+            font-size: 36px;
+            font-weight: 700;
+            margin: 15px 0 5px 0;
+        }
+
+        .card-metric .sub-text {
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        /* Seção Central: Gráfico e Controles */
+        .content-layout {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+
+        .panel-chart, .panel-controls {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 30px;
+        }
+
+        .panel-chart h2, .panel-controls h2 {
+            font-size: 20px;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        /* Controles de Automação Inteligente */
+        .control-item {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .control-info p {
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .control-info span {
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        /* Switch Customizado */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+
+        .switch input { opacity: 0; width: 0; height: 0; }
+
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc; transition: .4s; border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 4px;
+            background-color: white; transition: .4s; border-radius: 50%;
+        }
+
+        input:checked + .slider { background-color: var(--accent-green); }
+        input:checked + .slider:before { transform: translateX(24px); }
+
+        /* Botão de Logs IA */
+        .btn-log {
+            width: 100%;
+            background: linear-gradient(90deg, #00e676, #00b0ff);
+            color: #000;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: opacity 0.2s;
+        }
+
+        .btn-log:hover { opacity: 0.9; }
+
+        .log-box {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            height: 100px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 11px;
+            color: var(--accent-green);
+        }
+
+        @media (max-width: 900px) {
+            .content-layout { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <header>
+            <div class="logo-area">
+                <h1>BioPredict<span>.AI</span></h1>
+                <p style="color: var(--text-sub); font-size: 13px; margin-top: 4px;">Plataforma Start - Agrinho 2026</p>
+            </div>
+            <div class="badge-tema">AGRO FORTE & FUTURO SUSTENTÁVEL</div>
+        </header>
+
+        <div class="metrics-grid">
+            <div class="card-metric metric-agua">
+                <h3>Água Preservada</h3>
+                <div class="value" id="txt-agua">142.800L</div>
+                <div class="sub-text">⚡ Economia de 89% via IA preditiva</div>
+            </div>
+            <div class="card-metric metric-solo">
+                <h3>Umidade Média</h3>
+                <div class="value" id="txt-umidade">62%</div>
+                <div class="sub-text" id="status-solo">✓ Solo em Zona Nutritiva Ideal</div>
+            </div>
+            <div class="card-metric metric-energia">
+                <h3>Matriz Energética</h3>
+                <div class="value">100%</div>
+                <div class="sub-text">☀️ Operando totalmente via Energia Solar</div>
+            </div>
+            <div class="card-metric metric-carbono">
+                <h3>Pegada de Carbono</h3>
+                <div class="value">-2.4t</div>
+                <div class="sub-text">🌲 Crédito ativo por retenção de biomassa</div>
+            </div>
+        </div>
+
+        <div class="content-layout">
+            <div class="panel-chart">
+                <h2>Fluxo de Eficiência de Insumos (Tempo Real)</h2>
+                <div style="position: relative; height:300px; width:100%">
+                    <canvas id="graficoSustentavel"></canvas>
+                </div>
+            </div>
+
+            <div class="panel-controls">
+                <h2>Módulos Automatizados</h2>
+                
+                <div class="control-item">
+                    <div class="control-info">
+                        <p>Irrigação por Gotejamento</p>
+                        <span>Ativação cirúrgica por demanda</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="sw-irrigacao" checked onchange="registrarAcao('Irrigação Inteligente')">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="control-item">
+                    <div class="control-info">
+                        <p>Drones de Defesa Orgânica</p>
+                        <span>Análise espectral de pragas</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="sw-drones" onchange="registrarAcao('Drones de Varredura')">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <button class="btn-log" onclick="otimizarAgro()">Executar Otimização Ecológica Total</button>
+                
+                <div class="log-box" id="logs">
+                    [SISTEMA] Aguardando telemetria do campo...<br>
+                    [IA] Algoritmo sustentável calibrado com sucesso.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuração Inicial do Gráfico Avançado (Chart.js)
+        const ctx = document.getElementById('graficoSustentavel').getContext('2d');
+        const dadosGrafico = {
+            labels: ['06:00', '09:00', '12:00', '15:00', '18:00', 'Agora'],
+            datasets: [{
+                label: 'Desperdício Tradicional (Litros X 10)',
+                data: [40, 55, 70, 85, 60, 75],
+                borderColor: '#ff5252',
+                backgroundColor: 'transparent',
+                borderDash: [5, 5],
+                borderWidth: 2
+            }, {
+                label: 'Consumo BioPredict AI (Nosso Projeto)',
+                data: [12, 14, 11, 15, 10, 12],
+                borderColor: '#00e676',
+                backgroundColor: 'rgba(0, 230, 118, 0.1)',
+                fill: true,
+                borderWidth: 3,
+                tension: 0.4
+            }]
+        };
+
+        const config = {
+            type: 'line',
+            data: dadosGrafico,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { labels: { color: '#ffffff', font: { family: 'Plus Jakarta Sans' } } }
+                },
+                scales: {
+                    y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#b0bec5' } },
+                    x: { grid: { display: false }, ticks: { color: '#b0bec5' } }
+                }
+            }
+        };
+        const meuGrafico = new Chart(ctx, config);
+
+        // Funções de Interatividade e Simulação de IA
+        let totalAgua = 142800;
+        
+        function simularVariacoes() {
+            // Oscilação dinâmica da umidade
+            let novaUmidade = Math.floor(Math.random() * (68 - 55 + 1)) + 55;
+            document.getElementById('txt-umidade').innerText = novaUmidade + "%";
+            
+            // Incremento contínuo da economia de água pelo uso do código inteligente
+            totalAgua += Math.floor(Math.random() * 12) + 3;
+            document.getElementById('txt-agua').innerText = totalAgua.toLocaleString('pt-BR') + "L";
+
+            // Atualiza tempo real no gráfico
+            meuGrafico.data.datasets[1].data.shift();
+            meuGrafico.data.datasets[1].data.push(Math.floor(Math.random() * (16 - 9 + 1)) + 9);
+            meuGrafico.update();
+        }
+
+        function registrarAcao(modulo) {
+            const check = event.target.checked;
+            const logBox = document.getElementById('logs');
+            const status = check ? "ATIVADO" : "DESATIVADO";
+            logBox.innerHTML += `<br>[SISTEMA] Módulo [${modulo}] alterado para ${status}.`;
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        function otimizarAgro() {
+            const logBox = document.getElementById('logs');
+            logBox.innerHTML += `<br>[IA] Analisando solo... Reduzindo vazão de gotejamento...`;
+            logBox.innerHTML += `<br>[SUCESSO] Economia maximizada em +14% para as próximas 6 horas.`;
+            logBox.scrollTop = logBox.scrollHeight;
+            
+            document.getElementById('status-solo').innerText = "✓ Solo Otimizado Dinamicamente pela IA";
+            document.getElementById('status-solo').style.color = "var(--accent-blue)";
+        }
+
+        // Loop de telemetria ativo
+        setInterval(simularVariacoes, 3500);
+    </script>
+</body>
+</html>
